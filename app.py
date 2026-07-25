@@ -9,7 +9,7 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# 2. التنسيقات الاحترافية (CSS)
+# 2. إخفاء الشريط العلوي الافتراضي كاملاً (GitHub, Share, Star, Menu) وتنسيق الصفحة
 st.markdown("""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Poppins:wght@400;600;700&display=swap');
@@ -17,7 +17,16 @@ st.markdown("""
     * {
         font-family: 'Cairo', 'Poppins', sans-serif !important;
     }
-    
+
+    /* إخفاء شريط الأدوات العلوي بالكامل لحل مشكلة التكسر */
+    [data-testid="stHeader"] {
+        display: none !important;
+    }
+    #MainMenu {visibility: hidden;}
+    header {visibility: hidden;}
+    footer {visibility: hidden;}
+    .stDeployButton {display: none;}
+
     .stApp {
         background-color: #f8fafc;
     }
@@ -25,21 +34,21 @@ st.markdown("""
     /* Hero / Landing Header */
     .hero-container {
         background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-        padding: 50px 30px;
+        padding: 40px 20px;
         border-radius: 16px;
         color: white;
         text-align: center;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-        margin-bottom: 30px;
+        margin-bottom: 25px;
     }
     .hero-container h1 {
         color: #ffffff !important;
         font-weight: 800;
-        font-size: 2.5rem;
-        margin-bottom: 15px;
+        font-size: 2.2rem;
+        margin-bottom: 12px;
     }
     .hero-container p {
-        font-size: 1.15rem;
+        font-size: 1.05rem;
         color: #cbd5e1;
         max-width: 800px;
         margin: 0 auto;
@@ -52,8 +61,8 @@ st.markdown("""
         background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
         color: white;
         font-weight: 700;
-        font-size: 1.2rem;
-        padding: 14px;
+        font-size: 1.15rem;
+        padding: 12px;
         border-radius: 10px;
         border: none;
         box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
@@ -62,7 +71,6 @@ st.markdown("""
     .stButton > button:hover {
         background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
         transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
     }
 
     /* Cards */
@@ -118,13 +126,27 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-# 3. إدارة حالة الصفحة والتنقل (Session State)
+# 3. القائمة الجانبية المخصصة: اختيار المظهر واختيار اللغة مع وجود خط فاصل
+st.sidebar.title("إعدادات المنصة / Settings")
+
+# 1. اختيارات المظهر
+theme_mode = st.sidebar.selectbox(
+    "المظهر / Theme",
+    ["النظام (System)", "فاتح (Light)", "داكن (Dark)"]
+)
+
+# خط فاصل بين المظهر واللغة
+st.sidebar.markdown("---")
+
+# 2. اختيارات اللغة
+lang = st.sidebar.radio(
+    "اللغة / Language",
+    ["العربية", "English"]
+)
+
+# 4. إدارة حالة الصفحة والتنقل (Session State)
 if 'page' not in st.session_state:
     st.session_state.page = 'home'
-
-# 4. القائمة الجانبية لإعدادات اللغة
-st.sidebar.title("Settings / الإعدادات")
-lang = st.sidebar.radio("اختر اللغة / Select Language", ["العربية", "English"])
 
 # 5. نصوص الترجمة
 if lang == "العربية":

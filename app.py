@@ -83,15 +83,37 @@ st.markdown("""
         text-align: center;
     }
 
-    /* Professional Single-Line Footer */
+    /* Custom Footer Styling */
     .custom-footer {
         text-align: center;
-        padding: 25px 10px;
-        margin-top: 50px;
-        border-top: 1px solid #e2e8f0;
-        color: #475569;
+        padding: 20px 10px;
+        margin-top: 40px;
+        color: #334155;
         font-size: 0.95rem;
+        direction: rtl;
+    }
+    .custom-footer hr {
+        border: none;
+        border-top: 1px solid #cbd5e1;
+        margin: 15px auto;
+        width: 80%;
+    }
+    .dev-title {
+        font-weight: 700;
+        font-size: 1.05rem;
+        color: #1e293b;
+    }
+    .phone-num {
+        font-size: 0.95rem;
+        color: #475569;
+        margin-top: 4px;
+        direction: ltr;
+        display: inline-block;
+    }
+    .rights-text {
         font-weight: 600;
+        color: #64748b;
+        font-size: 0.9rem;
     }
     </style>
 """, unsafe_allow_html=True)
@@ -234,10 +256,13 @@ elif st.session_state.page == 'app':
             """, unsafe_allow_html=True)
 
 # ----------------------------------------------------
-# التذييل الموحد أسفل جميع الصفحات (Single-Line Footer)
+# التذييل الموحد أسفل جميع الصفحات
 # ----------------------------------------------------
 st.markdown("""
     <div class="custom-footer">
-        جميع الحقوق محفوظة لدى Laith Nael Dabwan | Phone: +967 773763816 | Eng. Laith Nael Dabwan
+        <div class="dev-title">تطوير المهندس Laith Nael Dabwan</div>
+        <div class="phone-num">Phone: +967 773763816</div>
+        <hr>
+        <div class="rights-text">جميع الحقوق محفوظة لدى : Laith Nael Dabwan</div>
     </div>
 """, unsafe_allow_html=True)

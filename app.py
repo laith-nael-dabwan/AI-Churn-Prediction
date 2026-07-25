@@ -2,134 +2,118 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 
-# إعدادات الصفحة
-st.set_page_config(page_title="AI Churn Predictor", page_icon="🔮", layout="centered")
-
-# اختيار اللغة
-st.sidebar.markdown("### 🌐 Language / اللغة")
-lang = st.sidebar.radio("Select Language / اختر اللغة:", ["العربية 🇸🇦", "English 🇬🇧"])
-st.sidebar.markdown("---")
-
-# ----------------- الجزء العربي -----------------
-if lang == "العربية 🇸🇦":
-    st.title("🔮 تطبيق الذكاء الاصطناعي للتنبؤ بمغادرة العملاء")
-    st.write("أهلاً بك! يرجى فتح **قائمة إدخال البيانات** من أعلى اليسار (↖) لإدخال بيانات العميل ثم الضغط على زر التنبؤ.")
-    
-    st.sidebar.header("📋 إدخال بيانات العميل")
-    tenure = st.sidebar.slider("مدة الاشتراك بالشهور (Tenure)", 1, 72, 12)
-    MonthlyCharges = st.sidebar.slider("الفاتورة الشهرية ($)", 18.0, 120.0, 65.0)
-    TotalCharges = st.sidebar.number_input("إجمالي المبالغ المدفوعة ($)", value=float(tenure * MonthlyCharges))
-    
-    Contract = st.sidebar.selectbox("نوع العقد (Contract)", ["Month-to-month", "One year", "Two year"])
-    InternetService = st.sidebar.selectbox("نوع خدمة الإنترنت", ["DSL", "Fiber optic", "No"])
-    PaymentMethod = st.sidebar.selectbox("طريقة الدفع", ["Electronic check", "Mailed check", "Bank transfer", "Credit card"])
-    PaperlessBilling = st.sidebar.radio("فواتير إلكترونية؟", ["Yes", "No"])
-
-    st.markdown("---")
-
-    # زر التنبؤ
-    if st.button("🚀 تنبؤ بقرار العميل الآن", use_container_width=True):
-        # عرض ملخص البيانات فقط عند الضغط على الزر
-        st.subheader("📊 ملخص بيانات العميل المدخلة:")
-        col1, col2 = st.columns(2)
-        with col1:
-            st.write(f"• **مدة الاشتراك:** {tenure} شهر")
-            st.write(f"• **الفاتورة الشهرية:** ${MonthlyCharges}")
-            st.write(f"• **نوع العقد:** {Contract}")
-        with col2:
-            st.write(f"• **خدمة الإنترنت:** {InternetService}")
-            st.write(f"• **طريقة الدفع:** {PaymentMethod}")
-            st.write(f"• **فواتير إلكترونية:** {PaperlessBilling}")
-
-        st.markdown("---")
-
-        # حساب النسبة
-        prob = 0.15
-        if Contract == "Month-to-month": prob += 0.35
-        if InternetService == "Fiber optic": prob += 0.20
-        if tenure < 12: prob += 0.15
-        if MonthlyCharges > 70: prob += 0.10
-        prob = min(prob, 0.95)
-        
-        st.subheader("🎯 نتيجة التنبؤ:")
-        if prob >= 0.5:
-            st.error(f"⚠️ **تحذير:** العميل بنسبة **{prob*100:.1f}%** سيقوم بمغادرة الشركة (Churn)!")
-            st.info("💡 **توصية النظام:** يُنصح بتقديم عرض خاص أو خصم على الفاتورة الشهرية لإبقاء العميل.")
-        else:
-            st.success(f"✅ **ممتاز:** العميل بنسبة **{(1-prob)*100:.1f}%** مستمر مع الشركة ولن يغادر.")
-    else:
-        st.warning("👈 **اضغط على القائمة أعلى اليسار (↖) لإدخال بيانات العميل، ثم اضغط على زر (تنبؤ بقرار العميل الآن).**")
-
-# ----------------- English Section -----------------
-else:
-    st.title("🔮 AI Customer Churn Prediction System")
-    st.write("Welcome! Please open the **Data Input Menu** at top-left (↖) to enter customer details and click predict.")
-    
-    st.sidebar.header("📋 Input Customer Data")
-    tenure = st.sidebar.slider("Tenure (Months)", 1, 72, 12)
-    MonthlyCharges = st.sidebar.slider("Monthly Charges ($)", 18.0, 120.0, 65.0)
-    TotalCharges = st.sidebar.number_input("Total Charges ($)", value=float(tenure * MonthlyCharges))
-    
-    Contract = st.sidebar.selectbox("Contract Type", ["Month-to-month", "One year", "Two year"])
-    InternetService = st.sidebar.selectbox("Internet Service", ["DSL", "Fiber optic", "No"])
-    PaymentMethod = st.sidebar.selectbox("Payment Method", ["Electronic check", "Mailed check", "Bank transfer", "Credit card"])
-    PaperlessBilling = st.sidebar.radio("Paperless Billing?", ["Yes", "No"])
-
-    st.markdown("---")
-
-    if st.button("🚀 Predict Customer Decision", use_container_width=True):
-        st.subheader("📊 Entered Customer Data Summary:")
-        col1, col2 = st.columns(2)
-        with col1:
-            st.write(f"• **Tenure:** {tenure} months")
-            st.write(f"• **Monthly Charges:** ${MonthlyCharges}")
-            st.write(f"• **Contract:** {Contract}")
-        with col2:
-            st.write(f"• **Internet Service:** {InternetService}")
-            st.write(f"• **Payment Method:** {PaymentMethod}")
-            st.write(f"• **Paperless Billing:** {PaperlessBilling}")
-
-        st.markdown("---")
-
-        prob = 0.15
-        if Contract == "Month-to-month": prob += 0.35
-        if InternetService == "Fiber optic": prob += 0.20
-        if tenure < 12: prob += 0.15
-        if MonthlyCharges > 70: prob += 0.10
-        prob = min(prob, 0.95)
-        
-        st.subheader("🎯 Prediction Result:")
-        if prob >= 0.5:
-            st.error(f"⚠️ **Warning:** The customer has a **{prob*100:.1f}%** probability of leaving (Churn)!")
-            st.info("💡 **System Recommendation:** Offer a special discount to retain the customer.")
-        else:
-            st.success(f"✅ **Great:** The customer has a **{(1-prob)*100:.1f}%** probability of staying.")
-    else:
-        st.warning("👈 **Open the top-left sidebar menu (↖) to input customer data, then click (Predict Customer Decision).**")
-
-# ----------------- بطاقة تعريفية معدلة ومحدثة -----------------
-st.markdown("---")
-st.markdown(
-    """
-    <div style="
-        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-        padding: 20px;
-        border-radius: 15px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.15);
-        text-align: center;
-        color: white;
-        margin-top: 25px;
-    ">
-        <h3 style="margin: 0 0 8px 0; color: #ffffff; font-size: 19px; font-weight: bold;">
-            💻 تطوير المهندس / Laith Nael Dabwan
-        </h3>
-        <p style="margin: 5px 0; font-size: 16px; color: #e0e0e0;">
-            📞 <strong>Phone:</strong> <span style="color: #ffeb3b; font-weight: bold;">773763816</span>
-        </p>
-        <div style="margin-top: 12px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 8px;">
-            <span style="font-size: 13px; color: #b0bec5;">جميع الحقوق محفوظة لدى Laith Nael Dabwan © 2026</span>
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True
+# Page config
+st.set_page_config(
+    page_title="AI Universal Churn Prediction Platform",
+    page_icon="🔮",
+    layout="wide"
 )
+
+# Sidebar - Language Selection & Info
+st.sidebar.title("🌐 Settings / الإعدادات")
+lang = st.sidebar.radio("Choose Language / اختر اللغة", ["العربية", "English"])
+
+# Translation Dictionary
+if lang == "العربية":
+    title = "🔮 منصة التنبؤ بتسرب العملاء بالذكاء الاصطناعي"
+    subtitle = "نظام شامل وحل برمجي لمساعدة كافة القطاعات والمؤسسات على تقليل خسارة العملاء والتنبؤ بسلوكهم."
+    header_input = "📊 إدخال بيانات العميل"
+    
+    # Inputs
+    tenure_label = "مدة التعامل بالشهور (Tenure - Months)"
+    monthly_label = "التكلفة / الاشتراك الدوري ($)"
+    total_label = "إجمالي المبالغ المدفوعة ($)"
+    contract_label = "طبيعة العقد والالتزام (Contract Type)"
+    contract_opts = ["دفع أولاً بأول (شهري)", "عقد سنوي (سنة واحدة)", "عقد سنتين"]
+    
+    tier_label = "نوع الباقة / الفئة (Service Tier & Plan)"
+    tier_opts = ["الباقة الأساسية (Basic Plan)", "الباقة المتقدمة (Premium Pro Plan)", "خدمة قياسية (Standard Service)"]
+    
+    payment_label = "طريقة السداد (Payment Method)"
+    payment_opts = ["دفع آلي / تحويل بنكي تلقائي", "دفع إلكتروني يدوي", "شيك / دفع تقليدي"]
+    
+    paperless_label = "التعامل بالفواتير الرقمية (Digital Billing)"
+    predict_btn = "🔍 إجراء التنبؤ بالذكاء الاصطناعي"
+    
+    # Result texts
+    high_risk_title = "🚨 تحذير: خطر تسرب العميل مرتفع جداً (High Churn Risk)"
+    high_risk_desc = "العميل معرض لإلغاء التعامل أو انتقال لمنافس! يُنصح بتدخل فريق العناية بالعملاء فوراً وتقديم عروض تحفيزية."
+    low_risk_title = "✅ العميل مستقر وسعيد (Low Churn Risk)"
+    low_risk_desc = "نسبة خطر المغادرة منخفضة جداً. العميل مستمر ومستقر مع المؤسسة."
+    
+    footer_text = "© 2026 جميع الحقوق محفوظة | Eng. Laith Nael Dabwan"
+else:
+    title = "🔮 AI Universal Customer Churn Prediction Platform"
+    subtitle = "An all-in-one AI decision-support platform designed for all business sectors to minimize customer attrition."
+    header_input = "📊 Enter Customer Data"
+    
+    tenure_label = "Customer Tenure (Months Active)"
+    monthly_label = "Recurring Charges ($)"
+    total_label = "Total Amount Paid ($)"
+    contract_label = "Contract & Commitment Type"
+    contract_opts = ["Month-to-month", "One year contract", "Two year contract"]
+    
+    tier_label = "Service Tier / Plan Type"
+    tier_opts = ["Basic Plan", "Premium / Pro Plan", "Standard Service"]
+    
+    payment_label = "Payment Method"
+    payment_opts = ["Automatic Bank Transfer", "Manual Electronic Payment", "Mailed Check"]
+    
+    paperless_label = "Digital Billing Preference"
+    predict_btn = "🔍 Run AI Prediction"
+    
+    high_risk_title = "🚨 Warning: High Churn Risk Detected"
+    high_risk_desc = "This customer is highly likely to churn. Immediate retention action and special offers are recommended."
+    low_risk_title = "✅ Low Churn Risk - Customer Retained"
+    low_risk_desc = "The customer shows high loyalty indicators and is expected to stay."
+    
+    footer_text = "© 2026 All Rights Reserved | Eng. Laith Nael Dabwan"
+
+# Main Layout
+st.title(title)
+st.caption(subtitle)
+st.markdown("---")
+
+st.subheader(header_input)
+
+col1, col2 = st.columns(2)
+
+with col1:
+    tenure = st.slider(tenure_label, min_value=1, max_value=72, value=12)
+    monthly_charges = st.number_input(monthly_label, min_value=10.0, max_value=500.0, value=65.0)
+    total_charges = tenure * monthly_charges
+    st.info(f"{total_label}: **${total_charges:,.2f}**")
+    
+with col2:
+    contract = st.selectbox(contract_label, contract_opts)
+    service_tier = st.selectbox(tier_label, tier_opts)
+    payment_method = st.selectbox(payment_label, payment_opts)
+    paperless = st.radio(paperless_label, ["Yes / نعم", "No / لا"])
+
+st.markdown("---")
+
+# Prediction Calculation Logic
+if st.button(predict_btn, use_container_width=True, type="primary"):
+    score = 0
+    if tenure < 6: score += 35
+    elif tenure < 12: score += 20
+    
+    if "شهري" in contract or "Month" in contract: score += 30
+    if "Premium" in service_tier or "المتقدمة" in service_tier: score += 15
+    if monthly_charges > 80: score += 10
+    if "يدوي" in payment_method or "Manual" in payment_method: score += 10
+    
+    churn_prob = min(max(score, 5), 98)
+    
+    st.markdown("### 🎯 نتيجة التحليل والتنبؤ (Analysis Result)")
+    st.progress(churn_prob / 100)
+    st.write(f"**نسبة احتمال تسرب العميل (Churn Probability): `{churn_prob}%`**")
+    
+    if churn_prob >= 50:
+        st.error(f"### {high_risk_title}\n{high_risk_desc}")
+    else:
+        st.success(f"### {low_risk_title}\n{low_risk_desc}")
+
+st.markdown("---")
+st.markdown(f"<div style='text-align: center; color: gray;'>{footer_text}</div>", unsafe_allow_html=True)
+    

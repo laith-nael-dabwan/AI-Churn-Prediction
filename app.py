@@ -6,10 +6,10 @@ import numpy as np
 st.set_page_config(
     page_title="Universal Churn Prediction Platform",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="collapsed"
 )
 
-# 2. إخفاء الشريط العلوي الافتراضي كاملاً (GitHub, Share, Star, Menu) وتنسيق الصفحة
+# 2. التنسيقات الاحترافية (CSS): إخفاء أيقونات المشاركة وGitHub وإبقاء النقاط الثلاث فقط
 st.markdown("""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Poppins:wght@400;600;700&display=swap');
@@ -18,19 +18,25 @@ st.markdown("""
         font-family: 'Cairo', 'Poppins', sans-serif !important;
     }
 
-    /* إخفاء شريط الأدوات العلوي بالكامل لحل مشكلة التكسر */
-    [data-testid="stHeader"] {
+    /* إخفاء الأيقونات غير الضرورية في الشريط العلوي (GitHub, Share, Edit, Star) */
+    .stAppHeader a, 
+    button[title="View source"], 
+    button[title="Star this app"],
+    .stDeployButton,
+    [data-testid="stHeaderActionElements"] > div:not(:last-child) {
         display: none !important;
     }
-    #MainMenu {visibility: hidden;}
-    header {visibility: hidden;}
-    footer {visibility: hidden;}
-    .stDeployButton {display: none;}
+
+    /* تحسين إظهار وتصميم زر النقاط الثلاث ⋮ في أعلى الصفحة */
+    [data-testid="stHeader"] {
+        background-color: transparent !important;
+        z-index: 99999;
+    }
 
     .stApp {
         background-color: #f8fafc;
     }
-    
+
     /* Hero / Landing Header */
     .hero-container {
         background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
@@ -126,19 +132,19 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-# 3. القائمة الجانبية المخصصة: اختيار المظهر واختيار اللغة مع وجود خط فاصل
-st.sidebar.title("إعدادات المنصة / Settings")
+# 3. قائمة التحكم باللغة والمظهر داخل القائمة الجانبية
+st.sidebar.title("إعدادات المنصة / Options")
 
-# 1. اختيارات المظهر
+# اختيار المظهر
 theme_mode = st.sidebar.selectbox(
-    "المظهر / Theme",
+    "المظهر / Appearance",
     ["النظام (System)", "فاتح (Light)", "داكن (Dark)"]
 )
 
-# خط فاصل بين المظهر واللغة
+# خط قاطع فاصل 
 st.sidebar.markdown("---")
 
-# 2. اختيارات اللغة
+# اختيار اللغة
 lang = st.sidebar.radio(
     "اللغة / Language",
     ["العربية", "English"]

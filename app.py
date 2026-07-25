@@ -2,118 +2,242 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 
-# Page config
+# 1. ضبط إعدادات الصفحة
 st.set_page_config(
-    page_title="AI Universal Churn Prediction Platform",
-    page_icon="🔮",
-    layout="wide"
+    page_title="Universal Churn Prediction Platform",
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
-# Sidebar - Language Selection & Info
-st.sidebar.title("🌐 Settings / الإعدادات")
-lang = st.sidebar.radio("Choose Language / اختر اللغة", ["العربية", "English"])
+# 2. التنسيقات الاحترافية (CSS)
+st.markdown("""
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Poppins:wght@400;600;700&display=swap');
+    
+    * {
+        font-family: 'Cairo', 'Poppins', sans-serif !important;
+    }
+    
+    .stApp {
+        background-color: #f8fafc;
+    }
+    
+    /* Hero / Landing Header */
+    .hero-container {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        padding: 50px 30px;
+        border-radius: 16px;
+        color: white;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        margin-bottom: 30px;
+    }
+    .hero-container h1 {
+        color: #ffffff !important;
+        font-weight: 800;
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+    }
+    .hero-container p {
+        font-size: 1.15rem;
+        color: #cbd5e1;
+        max-width: 800px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
 
-# Translation Dictionary
+    /* Start Button Styling */
+    .stButton > button {
+        width: 100%;
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        color: white;
+        font-weight: 700;
+        font-size: 1.2rem;
+        padding: 14px;
+        border-radius: 10px;
+        border: none;
+        box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        transition: all 0.3s ease;
+    }
+    .stButton > button:hover {
+        background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+    }
+
+    /* Cards */
+    .status-card-danger {
+        background-color: #fef2f2;
+        border: 2px solid #ef4444;
+        border-radius: 12px;
+        padding: 20px;
+        color: #991b1b;
+        text-align: center;
+    }
+    .status-card-success {
+        background-color: #f0fdf4;
+        border: 2px solid #22c55e;
+        border-radius: 12px;
+        padding: 20px;
+        color: #166534;
+        text-align: center;
+    }
+
+    /* Professional Single-Line Footer */
+    .custom-footer {
+        text-align: center;
+        padding: 25px 10px;
+        margin-top: 50px;
+        border-top: 1px solid #e2e8f0;
+        color: #475569;
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+    </style>
+""", unsafe_allow_html=True)
+
+# 3. إدارة حالة الصفحة والتنقل (Session State)
+if 'page' not in st.session_state:
+    st.session_state.page = 'home'
+
+# 4. القائمة الجانبية لإعدادات اللغة
+st.sidebar.title("Settings / الإعدادات")
+lang = st.sidebar.radio("اختر اللغة / Select Language", ["العربية", "English"])
+
+# 5. نصوص الترجمة
 if lang == "العربية":
-    title = "🔮 منصة التنبؤ بتسرب العملاء بالذكاء الاصطناعي"
-    subtitle = "نظام شامل وحل برمجي لمساعدة كافة القطاعات والمؤسسات على تقليل خسارة العملاء والتنبؤ بسلوكهم."
-    header_input = "📊 إدخال بيانات العميل"
+    welcome_title = "منصة التنبؤ بتسرب العملاء بالذكاء الاصطناعي"
+    welcome_desc = "حل تحليلي متكامل يعتمد على خوارزميات التعلم الآلي لمساعدة المنشآت والمؤسسات في مختلف القطاعات على قياس مستوى ولاء العملاء والتنبؤ المبكر بخطر التخلي عن الخدمة لاتخاذ الإجراءات الاستباقية المناسبة."
+    start_btn_text = "ابدأ"
     
-    # Inputs
-    tenure_label = "مدة التعامل بالشهور (Tenure - Months)"
+    form_title = "بيانات وحساب العميل"
+    tenure_label = "مدة التعامل بالشهور (Tenure)"
     monthly_label = "التكلفة / الاشتراك الدوري ($)"
-    total_label = "إجمالي المبالغ المدفوعة ($)"
-    contract_label = "طبيعة العقد والالتزام (Contract Type)"
+    total_label = "إجمالي المبالغ المدفوعة المتوقعة ($)"
+    contract_label = "طبيعة العقد والالتزام"
     contract_opts = ["دفع أولاً بأول (شهري)", "عقد سنوي (سنة واحدة)", "عقد سنتين"]
+    tier_label = "نوع الباقة / الفئة"
+    tier_opts = ["الباقة الأساسية (Basic)", "الباقة المتقدمة (Premium Pro)", "خدمة قياسية (Standard)"]
+    payment_label = "طريقة السداد"
+    payment_opts = ["دفع آلي / تحويل بنكي تلقائي", "دفع إلكتروني يدوي", "دفع تقليدي / شيك"]
+    paperless_label = "التعامل بالفواتير الرقمية"
+    paperless_opts = ["نعم", "لا"]
+    predict_btn_text = "إجراء التحليل والتنبؤ الآن"
     
-    tier_label = "نوع الباقة / الفئة (Service Tier & Plan)"
-    tier_opts = ["الباقة الأساسية (Basic Plan)", "الباقة المتقدمة (Premium Pro Plan)", "خدمة قياسية (Standard Service)"]
+    result_title = "نتيجة التحليل"
+    high_risk_head = "تحذير: خطر تسرب العميل مرتفع جداً"
+    high_risk_body = "العميل معرض لإلغاء التعامل أو الانتقال لمنافس. يُوصى بتدخل فريق العناية بالعملاء فوراً وتقديم عروض تحفيزية."
+    low_risk_head = "العميل مستقر وسعيد"
+    low_risk_body = "نسبة خطر المغادرة منخفضة جداً. العميل مستمر ومستقر مع المؤسسة."
     
-    payment_label = "طريقة السداد (Payment Method)"
-    payment_opts = ["دفع آلي / تحويل بنكي تلقائي", "دفع إلكتروني يدوي", "شيك / دفع تقليدي"]
-    
-    paperless_label = "التعامل بالفواتير الرقمية (Digital Billing)"
-    predict_btn = "🔍 إجراء التنبؤ بالذكاء الاصطناعي"
-    
-    # Result texts
-    high_risk_title = "🚨 تحذير: خطر تسرب العميل مرتفع جداً (High Churn Risk)"
-    high_risk_desc = "العميل معرض لإلغاء التعامل أو انتقال لمنافس! يُنصح بتدخل فريق العناية بالعملاء فوراً وتقديم عروض تحفيزية."
-    low_risk_title = "✅ العميل مستقر وسعيد (Low Churn Risk)"
-    low_risk_desc = "نسبة خطر المغادرة منخفضة جداً. العميل مستمر ومستقر مع المؤسسة."
-    
-    footer_text = "© 2026 جميع الحقوق محفوظة | Eng. Laith Nael Dabwan"
+    back_btn_text = "العودة للصفحة الرئيسية"
 else:
-    title = "🔮 AI Universal Customer Churn Prediction Platform"
-    subtitle = "An all-in-one AI decision-support platform designed for all business sectors to minimize customer attrition."
-    header_input = "📊 Enter Customer Data"
+    welcome_title = "AI Universal Customer Churn Prediction Platform"
+    welcome_desc = "An advanced decision-support platform powered by Machine Learning to help business sectors accurately predict customer attrition, measure retention metrics, and prevent customer churn."
+    start_btn_text = "Start"
     
-    tenure_label = "Customer Tenure (Months Active)"
-    monthly_label = "Recurring Charges ($)"
-    total_label = "Total Amount Paid ($)"
-    contract_label = "Contract & Commitment Type"
+    form_title = "Customer Profile & Contract Data"
+    tenure_label = "Tenure (Active Months)"
+    monthly_label = "Recurring Charge ($)"
+    total_label = "Total Expected Expenditure ($)"
+    contract_label = "Contract Type"
     contract_opts = ["Month-to-month", "One year contract", "Two year contract"]
-    
-    tier_label = "Service Tier / Plan Type"
-    tier_opts = ["Basic Plan", "Premium / Pro Plan", "Standard Service"]
-    
+    tier_label = "Service Tier / Plan"
+    tier_opts = ["Basic Plan", "Premium Pro Plan", "Standard Service"]
     payment_label = "Payment Method"
     payment_opts = ["Automatic Bank Transfer", "Manual Electronic Payment", "Mailed Check"]
+    paperless_label = "Digital Billing"
+    paperless_opts = ["Yes", "No"]
+    predict_btn_text = "Run Prediction Analysis"
     
-    paperless_label = "Digital Billing Preference"
-    predict_btn = "🔍 Run AI Prediction"
+    result_title = "Analysis Result"
+    high_risk_head = "Warning: High Churn Risk Detected"
+    high_risk_body = "This customer shows strong indicators of churning. Immediate retention efforts and targeted incentives are recommended."
+    low_risk_head = "Low Churn Risk - Customer Retained"
+    low_risk_body = "The customer exhibits high brand loyalty and is highly likely to continue the relationship."
     
-    high_risk_title = "🚨 Warning: High Churn Risk Detected"
-    high_risk_desc = "This customer is highly likely to churn. Immediate retention action and special offers are recommended."
-    low_risk_title = "✅ Low Churn Risk - Customer Retained"
-    low_risk_desc = "The customer shows high loyalty indicators and is expected to stay."
-    
-    footer_text = "© 2026 All Rights Reserved | Eng. Laith Nael Dabwan"
+    back_btn_text = "Back to Home"
 
-# Main Layout
-st.title(title)
-st.caption(subtitle)
-st.markdown("---")
-
-st.subheader(header_input)
-
-col1, col2 = st.columns(2)
-
-with col1:
-    tenure = st.slider(tenure_label, min_value=1, max_value=72, value=12)
-    monthly_charges = st.number_input(monthly_label, min_value=10.0, max_value=500.0, value=65.0)
-    total_charges = tenure * monthly_charges
-    st.info(f"{total_label}: **${total_charges:,.2f}**")
+# ----------------------------------------------------
+# الشاشة الأولى: الصفحة التعريفية (Home / Landing Page)
+# ----------------------------------------------------
+if st.session_state.page == 'home':
+    st.markdown(f"""
+        <div class="hero-container">
+            <h1>{welcome_title}</h1>
+            <p>{welcome_desc}</p>
+        </div>
+    """, unsafe_allow_html=True)
     
-with col2:
-    contract = st.selectbox(contract_label, contract_opts)
-    service_tier = st.selectbox(tier_label, tier_opts)
-    payment_method = st.selectbox(payment_label, payment_opts)
-    paperless = st.radio(paperless_label, ["Yes / نعم", "No / لا"])
+    col_b1, col_b2, col_b3 = st.columns([1, 2, 1])
+    with col_b2:
+        if st.button(start_btn_text, key="start_button"):
+            st.session_state.page = 'app'
+            st.rerun()
 
-st.markdown("---")
+# ----------------------------------------------------
+# الشاشة الثانية: شاشة البيانات والتنبؤ (Input & Prediction)
+# ----------------------------------------------------
+elif st.session_state.page == 'app':
+    if st.sidebar.button(back_btn_text):
+        st.session_state.page = 'home'
+        st.rerun()
+        
+    st.subheader(form_title)
+    
+    col1, col2 = st.columns(2, gap="large")
+    
+    with col1:
+        tenure = st.slider(tenure_label, min_value=1, max_value=72, value=12)
+        monthly_charges = st.number_input(monthly_label, min_value=10.0, max_value=500.0, value=65.0, step=5.0)
+        total_charges = tenure * monthly_charges
+        st.metric(label=total_label, value=f"${total_charges:,.2f}")
+        
+    with col2:
+        contract = st.selectbox(contract_label, contract_opts)
+        service_tier = st.selectbox(tier_label, tier_opts)
+        payment_method = st.selectbox(payment_label, payment_opts)
+        paperless = st.radio(paperless_label, paperless_opts, horizontal=True)
+        
+    st.markdown("<br>", unsafe_allow_html=True)
+    
+    if st.button(predict_btn_text, key="predict_button"):
+        score = 0
+        if tenure < 6: score += 35
+        elif tenure < 12: score += 20
+        
+        if "شهري" in contract or "Month" in contract: score += 30
+        if "المتقدمة" in service_tier or "Premium" in service_tier: score += 15
+        if monthly_charges > 80: score += 10
+        if "يدوي" in payment_method or "Manual" in payment_method: score += 10
+        
+        churn_prob = min(max(score, 5), 98)
+        
+        st.markdown("<br>", unsafe_allow_html=True)
+        st.markdown(f"### {result_title}")
+        st.progress(churn_prob / 100)
+        st.write(f"**Churn Probability:** `{churn_prob}%`")
+        
+        if churn_prob >= 50:
+            st.markdown(f"""
+                <div class="status-card-danger">
+                    <h3>{high_risk_head}</h3>
+                    <p>{high_risk_body}</p>
+                </div>
+            """, unsafe_allow_html=True)
+        else:
+            st.markdown(f"""
+                <div class="status-card-success">
+                    <h3>{low_risk_head}</h3>
+                    <p>{low_risk_body}</p>
+                </div>
+            """, unsafe_allow_html=True)
 
-# Prediction Calculation Logic
-if st.button(predict_btn, use_container_width=True, type="primary"):
-    score = 0
-    if tenure < 6: score += 35
-    elif tenure < 12: score += 20
-    
-    if "شهري" in contract or "Month" in contract: score += 30
-    if "Premium" in service_tier or "المتقدمة" in service_tier: score += 15
-    if monthly_charges > 80: score += 10
-    if "يدوي" in payment_method or "Manual" in payment_method: score += 10
-    
-    churn_prob = min(max(score, 5), 98)
-    
-    st.markdown("### 🎯 نتيجة التحليل والتنبؤ (Analysis Result)")
-    st.progress(churn_prob / 100)
-    st.write(f"**نسبة احتمال تسرب العميل (Churn Probability): `{churn_prob}%`**")
-    
-    if churn_prob >= 50:
-        st.error(f"### {high_risk_title}\n{high_risk_desc}")
-    else:
-        st.success(f"### {low_risk_title}\n{low_risk_desc}")
-
-st.markdown("---")
-st.markdown(f"<div style='text-align: center; color: gray;'>{footer_text}</div>", unsafe_allow_html=True)
-    
+# ----------------------------------------------------
+# التذييل الموحد أسفل جميع الصفحات (Single-Line Footer)
+# ----------------------------------------------------
+st.markdown("""
+    <div class="custom-footer">
+        جميع الحقوق محفوظة لدى Laith Nael Dabwan | Phone: +967 773763816 | Eng. Laith Nael Dabwan
+    </div>
+""", unsafe_allow_html=True)
